@@ -1,0 +1,48 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Das Gerät ist bereits eingerichtet"
+    },
+    "error": {
+      "cannot_connect": "Verbindung fehlgeschlagen",
+      "invalid_auth": "Ungültige Zugangsdaten",
+      "unknown": "Unerwarteter Fehler"
+    },
+    "step": {
+      "user": {
+        "data": {
+          "api_key": "API-Schlüssel"
+        },
+        "title": "TeslaFi-API-Schlüssel"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "car_state": {
+        "state": {
+          "charging": "Lädt",
+          "driving": "Fährt",
+          "idling": "Leerlauf",
+          "sentry": "Wächtermodus",
+          "sleeping": "Ruhezustand"
+        }
+      },
+      "shift_state": {
+        "state": {
+          "drive": "Vorwärtsgang",
+          "neutral": "Leerlauf",
+          "park": "Parkstellung",
+          "reverse": "Rückwärtsgang"
+        }
+      },
+      "charger_level": {
+        "state": {
+          "level-1": "L1",
+          "level-2": "L2",
+          "level-3": "L3"
+        }
+      }
+    }
+  }
+}
