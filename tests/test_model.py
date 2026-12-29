@@ -1,6 +1,8 @@
 """Test for Model class"""
 from datetime import datetime
 
+import pytest
+
 from custom_components.teslafi.model import (
     TeslaFiVehicle,
     TeslaFiTirePressure,
@@ -648,7 +650,8 @@ def test_TeslaFiVehicle_navigation_fields_can_be_cleared():
     assert vehicle.get("battery_level") == "50"
 
 
-def test_TeslaFiVehicle_dropout_keeps_navigation_and_car_state():
+@pytest.mark.parametrize("state", ["offline", ""])
+def test_TeslaFiVehicle_dropout_keeps_navigation_and_car_state(state):
     """A brief mid-drive dropout must not look like the trip ended."""
     vehicle = TeslaFiVehicle({
         "carState": "Driving",
@@ -660,7 +663,7 @@ def test_TeslaFiVehicle_dropout_keeps_navigation_and_car_state():
     # Based on a real response between two "Driving" responses
     vehicle.update_non_empty({
         "carState": "Unknown",
-        "state": "offline",
+        "state": state,
         "destination_name": None,
         "minutes_to_arrival": None,
         "location": "Work",

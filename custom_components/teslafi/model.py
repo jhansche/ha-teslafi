@@ -66,12 +66,12 @@ class TeslaFiVehicle(UserDict):
             # Start out with all fields
             super().update(data)
         else:
-            # During a brief connection dropout, TeslaFi reports the car as "offline" with
-            # carState "Unknown" and most fields empty. That is missing data, so keep the
-            # last known values. "Unknown" can also be reported while the car is online.
+            # During a brief connection dropout, TeslaFi reports carState "Unknown" with
+            # most fields empty. The state is "offline", or blank while TeslaFi refreshes
+            # its API token. That is missing data, so keep the last known values.
             is_dropout = (
                 _lower_or_none(data.get("carState")) == "unknown"
-                and _lower_or_none(data.get("state")) == "offline"
+                and _lower_or_none(data.get("state")) != "online"
             )
             # Navigation values must be allowed to clear when TeslaFi returns null/empty.
             clearable = set() if is_dropout else NAVIGATION_FIELDS
