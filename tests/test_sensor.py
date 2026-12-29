@@ -2,6 +2,7 @@
 
 import pytest
 
+from custom_components.teslafi.model import TeslaFiVehicle
 from custom_components.teslafi.sensor import (
     SENSORS,
     _optional_number,
@@ -45,3 +46,14 @@ def test_minutes_to_arrival_updates_before_destination():
     keys = [description.key for description in SENSORS]
 
     assert keys.index("minutes_to_arrival") < keys.index("destination_name")
+
+
+@pytest.mark.parametrize(
+    ("car_state", "expected"),
+    [("Unknown", None), ("Charging", "charging")],
+)
+def test_car_state_unknown_is_none(car_state, expected):
+    """"Unknown" is not a valid option, so it must become None."""
+    sensor = next(s for s in SENSORS if s.key == "carState")
+
+    assert sensor.value(TeslaFiVehicle({"carState": car_state}), None) == expected

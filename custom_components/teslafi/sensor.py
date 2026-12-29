@@ -107,7 +107,8 @@ SENSORS = [
             "charging": "mdi:ev-station",
             "driving": "mdi:steering",
         },
-        value=lambda d, h: d.car_state,
+        # TeslaFi can report "Unknown", which is not one of the options.
+        value=lambda d, h: None if d.car_state == "unknown" else d.car_state,
     ),
     TeslaFiSensorEntityDescription(
         key="speed",

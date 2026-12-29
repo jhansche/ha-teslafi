@@ -669,3 +669,23 @@ def test_TeslaFiVehicle_dropout_keeps_navigation_and_car_state():
     assert vehicle.car_state == "driving"
     assert vehicle.get("destination_name") == "Home"
     assert vehicle.get("minutes_to_arrival") == "19"
+
+
+def test_TeslaFiVehicle_unknown_while_online_is_not_a_dropout():
+    """An online car reporting "Unknown" must not keep an old state or trip."""
+    vehicle = TeslaFiVehicle({
+        "carState": "Idling",
+        "destination_name": "Home",
+        "minutes_to_arrival": "19",
+    })
+
+    vehicle.update_non_empty({
+        "carState": "Unknown",
+        "state": "online",
+        "destination_name": None,
+        "minutes_to_arrival": None,
+    })
+
+    assert vehicle.car_state == "unknown"
+    assert vehicle.get("destination_name") is None
+    assert vehicle.get("minutes_to_arrival") is None
