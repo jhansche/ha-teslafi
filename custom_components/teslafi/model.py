@@ -22,6 +22,8 @@ NAN: float = float("NaN")
 
 LOGGER = logging.getLogger(__package__)
 
+NAVIGATION_FIELDS = {"destination_name", "minutes_to_arrival", "location"}
+
 CHARGER_CONNECTED_STATES = [
     "charging",
     "complete",
@@ -64,7 +66,8 @@ class TeslaFiVehicle(UserDict):
             # Start out with all fields
             super().update(data)
         else:
-            filtered = {k: v for (k, v) in data.items() if v}
+            # Navigation values must be allowed to clear when TeslaFi returns null/empty.
+            filtered = {k: v for (k, v) in data.items() if v or k in NAVIGATION_FIELDS}
             super().update(filtered)
 
     @property

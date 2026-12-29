@@ -35,6 +35,19 @@ Alternatively, click on the button below to add the repository:
 Copy the `teslafi` directory from `custom_components` in this repository,
 and place inside your Home Assistant Core installation's `custom_components` directory.
 
+## Navigation sensors
+
+The integration exposes TeslaFi navigation information through the following sensors:
+
+- **Navigation Destination** — the current destination name.
+- **Minutes to Arrival** — the estimated time remaining until arrival, in minutes.
+- **TeslaFi Location** — the tagged location name reported by TeslaFi. This can be the last tagged
+  place rather than the current position, for example while driving. Use the device tracker for
+  the vehicle's actual position.
+
+Navigation sensor values are cleared when TeslaFi reports that the corresponding navigation
+information is empty, rather than retaining an outdated value.
+
 ## Setup
 
 1. Install this integration.
@@ -46,3 +59,12 @@ and place inside your Home Assistant Core installation's `custom_components` dir
 Alternatively, click on the button below to add the integration:
 
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=teslafi)
+
+## Development
+
+To run the test suite locally, install the test requirements and run pytest:
+
+```bash
+pip install -r requirements.test.txt
+pytest
+```
