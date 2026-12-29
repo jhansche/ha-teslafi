@@ -10,10 +10,10 @@ DOMAIN = "teslafi"
 LOGGER = logging.getLogger(__package__)
 MANUFACTURER = "Tesla, Inc."
 
-POLLING_INTERVAL_DEFAULT = timedelta(minutes=3)
+POLLING_INTERVAL_DEFAULT = timedelta(minutes=1)
 # Polling interval will be switched automatically in coordinator.py
 POLLING_INTERVAL_DRIVING = timedelta(minutes=1)
-POLLING_INTERVAL_SLEEPING = timedelta(minutes=10)
+POLLING_INTERVAL_SLEEPING = timedelta(minutes=1)
 
 DELAY_CLIMATE = timedelta(seconds=30)
 DELAY_CMD_WAKE = timedelta(seconds=30)
