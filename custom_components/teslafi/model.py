@@ -66,8 +66,14 @@ class TeslaFiVehicle(UserDict):
             # Start out with all fields
             super().update(data)
         else:
+            # During a brief connection dropout, TeslaFi reports carState "Unknown" with
+            # most fields empty. That is missing data, so keep the last known values.
+            is_dropout = _is_state(_lower_or_none(data.get("carState")), "unknown")
             # Navigation values must be allowed to clear when TeslaFi returns null/empty.
-            filtered = {k: v for (k, v) in data.items() if v or k in NAVIGATION_FIELDS}
+            clearable = set() if is_dropout else NAVIGATION_FIELDS
+            filtered = {k: v for (k, v) in data.items() if v or k in clearable}
+            if is_dropout:
+                filtered.pop("carState")
             super().update(filtered)
 
     @property

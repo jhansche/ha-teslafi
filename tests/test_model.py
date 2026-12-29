@@ -646,3 +646,26 @@ def test_TeslaFiVehicle_navigation_fields_can_be_cleared():
     assert vehicle.get("location") == ""
     # Other fields still keep their last known value
     assert vehicle.get("battery_level") == "50"
+
+
+def test_TeslaFiVehicle_dropout_keeps_navigation_and_car_state():
+    """A brief mid-drive dropout must not look like the trip ended."""
+    vehicle = TeslaFiVehicle({
+        "carState": "Driving",
+        "destination_name": "Home",
+        "minutes_to_arrival": "19",
+        "location": "Work",
+    })
+
+    # Based on a real response between two "Driving" responses
+    vehicle.update_non_empty({
+        "carState": "Unknown",
+        "state": "offline",
+        "destination_name": None,
+        "minutes_to_arrival": None,
+        "location": "Work",
+    })
+
+    assert vehicle.car_state == "driving"
+    assert vehicle.get("destination_name") == "Home"
+    assert vehicle.get("minutes_to_arrival") == "19"
