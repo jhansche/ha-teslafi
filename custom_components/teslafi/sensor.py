@@ -32,7 +32,56 @@ from .const import DOMAIN, SHIFTER_STATES
 from .coordinator import TeslaFiCoordinator
 from .model import TeslaFiTirePressure
 
+
+# Values TeslaFi uses in place of real text, compared in upper case.
+_EMPTY_TEXT = {"", "NULL", "NO TAGGED LOCATION FOUND"}
+
+
+def _optional_text(value: str | None) -> str | None:
+    """Return usable text, or None (state `unknown`) for TeslaFi's empty values."""
+    if value is None or (
+        isinstance(value, str) and value.strip().upper() in _EMPTY_TEXT
+    ):
+        return None
+    return str(value)
+
+
+def _optional_number(value: str | int | float | None) -> float | None:
+    """Convert an optional numeric API value safely."""
+    if value is None or value == "":
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
 SENSORS = [
+    # region Navigation
+    # Entities update in list order. Keep the ETA before the destination so that
+    # automations triggered by a new destination can already read the matching ETA.
+    TeslaFiSensorEntityDescription(
+        key="minutes_to_arrival",
+        name="Minutes to Arrival",
+        icon="mdi:timer-outline",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda d, h: _optional_number(d.get("minutes_to_arrival")),
+    ),
+    TeslaFiSensorEntityDescription(
+        key="destination_name",
+        name="Navigation Destination",
+        icon="mdi:map-marker-check",
+        value=lambda d, h: _optional_text(d.get("destination_name")),
+    ),
+    TeslaFiSensorEntityDescription(
+        key="location",
+        name="TeslaFi Location",
+        icon="mdi:map-marker",
+        value=lambda d, h: _optional_text(d.get("location")),
+    ),
+    # endregion
     # region Generic car info
     TeslaFiSensorEntityDescription(
         key="odometer",
@@ -58,7 +107,8 @@ SENSORS = [
             "charging": "mdi:ev-station",
             "driving": "mdi:steering",
         },
-        value=lambda d, h: d.car_state,
+        # TeslaFi can report "Unknown", which is not one of the options.
+        value=lambda d, h: None if d.car_state == "unknown" else d.car_state,
     ),
     TeslaFiSensorEntityDescription(
         key="speed",

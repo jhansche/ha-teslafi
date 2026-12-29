@@ -1,6 +1,8 @@
 """Test for Model class"""
 from datetime import datetime
 
+import pytest
+
 from custom_components.teslafi.model import (
     TeslaFiVehicle,
     TeslaFiTirePressure,
@@ -622,3 +624,71 @@ def test_TeslaFiTirePressure_convert_unit():
     """Test TeslaFiTirePressure class convert_unit method"""
     
     assert TeslaFiTirePressure.convert_unit("psi") == "psi"
+
+
+def test_TeslaFiVehicle_navigation_fields_can_be_cleared():
+    """Navigation fields clear when TeslaFi reports no destination or ETA."""
+    vehicle = TeslaFiVehicle({
+        "vin": _TEST_VIN,
+        "destination_name": "Previous destination",
+        "minutes_to_arrival": 18,
+        "location": "Previous location",
+        "battery_level": "50",
+    })
+
+    vehicle.update_non_empty({
+        "destination_name": None,
+        "minutes_to_arrival": None,
+        "location": "",
+        "battery_level": None,
+    })
+
+    assert vehicle.get("destination_name") is None
+    assert vehicle.get("minutes_to_arrival") is None
+    assert vehicle.get("location") == ""
+    # Other fields still keep their last known value
+    assert vehicle.get("battery_level") == "50"
+
+
+@pytest.mark.parametrize("state", ["offline", ""])
+def test_TeslaFiVehicle_dropout_keeps_navigation_and_car_state(state):
+    """A brief mid-drive dropout must not look like the trip ended."""
+    vehicle = TeslaFiVehicle({
+        "carState": "Driving",
+        "destination_name": "Home",
+        "minutes_to_arrival": "19",
+        "location": "Work",
+    })
+
+    # Based on a real response between two "Driving" responses
+    vehicle.update_non_empty({
+        "carState": "Unknown",
+        "state": state,
+        "destination_name": None,
+        "minutes_to_arrival": None,
+        "location": "Work",
+    })
+
+    assert vehicle.car_state == "driving"
+    assert vehicle.get("destination_name") == "Home"
+    assert vehicle.get("minutes_to_arrival") == "19"
+
+
+def test_TeslaFiVehicle_unknown_while_online_is_not_a_dropout():
+    """An online car reporting "Unknown" must not keep an old state or trip."""
+    vehicle = TeslaFiVehicle({
+        "carState": "Idling",
+        "destination_name": "Home",
+        "minutes_to_arrival": "19",
+    })
+
+    vehicle.update_non_empty({
+        "carState": "Unknown",
+        "state": "online",
+        "destination_name": None,
+        "minutes_to_arrival": None,
+    })
+
+    assert vehicle.car_state == "unknown"
+    assert vehicle.get("destination_name") is None
+    assert vehicle.get("minutes_to_arrival") is None

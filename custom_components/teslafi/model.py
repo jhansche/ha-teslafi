@@ -22,6 +22,8 @@ NAN: float = float("NaN")
 
 LOGGER = logging.getLogger(__package__)
 
+NAVIGATION_FIELDS = {"destination_name", "minutes_to_arrival", "location"}
+
 CHARGER_CONNECTED_STATES = [
     "charging",
     "complete",
@@ -64,7 +66,18 @@ class TeslaFiVehicle(UserDict):
             # Start out with all fields
             super().update(data)
         else:
-            filtered = {k: v for (k, v) in data.items() if v}
+            # During a brief connection dropout, TeslaFi reports carState "Unknown" with
+            # most fields empty. The state is "offline", or blank while TeslaFi refreshes
+            # its API token. That is missing data, so keep the last known values.
+            is_dropout = (
+                _lower_or_none(data.get("carState")) == "unknown"
+                and _lower_or_none(data.get("state")) != "online"
+            )
+            # Navigation values must be allowed to clear when TeslaFi returns null/empty.
+            clearable = set() if is_dropout else NAVIGATION_FIELDS
+            filtered = {k: v for (k, v) in data.items() if v or k in clearable}
+            if is_dropout:
+                filtered.pop("carState")
             super().update(filtered)
 
     @property
