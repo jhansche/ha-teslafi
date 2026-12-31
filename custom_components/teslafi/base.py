@@ -165,7 +165,7 @@ class TeslaFiNumberEntityDescription(
     max_value_key: str = None
     """
     If specified, look up this key for the max value,
-    otherwise fall back to max_value.
+    otherwise fall back to native_max_value.
     """
 
 

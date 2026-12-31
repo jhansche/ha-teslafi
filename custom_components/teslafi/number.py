@@ -16,8 +16,8 @@ NUMBERS = [
         entity_registry_enabled_default=False,
         icon="mdi:ev-station",
         native_unit_of_measurement=PERCENTAGE,
-        min_value=0,
-        max_value=100,
+        native_min_value=0,
+        native_max_value=100,
         native_step=1,
         max_value_key="charge_limit_soc_max",
         cmd=lambda c, v: c.execute_command("set_charge_limit", charge_limit_soc=v),
@@ -58,7 +58,7 @@ class TeslaFiNumber(
                 int(float(x)) if (x := self.coordinator.data.get(max_key, None)) else None
             )
         if not max_value:
-            max_value = self.entity_description.max_value
+            max_value = self.entity_description.native_max_value
         if max_value: 
             self._attr_native_max_value = max_value
         return super()._handle_coordinator_update()
